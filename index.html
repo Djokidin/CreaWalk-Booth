@@ -248,6 +248,12 @@
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
                     </button>
 
+                    <!-- True Full Screen Monitor Toggle -->
+                    <button id="btn-fullscreen" onclick="toggleTrueFullScreen()" class="p-2.5 rounded-full bg-white/5 hover:bg-white/15 active:scale-90 text-zinc-200 border border-transparent transition" title="Full Screen Monitor">
+                        <svg id="icon-fs-expand" class="w-4 h-4 text-studio-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                        <svg id="icon-fs-compress" class="hidden w-4 h-4 text-studio-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                    </button>
+
                     <div class="h-6 w-[1px] bg-white/15 mx-0.5"></div>
 
                     <!-- Start / Stop HDMI Live Monitor -->
@@ -518,6 +524,7 @@
             // Low-Latency 60fps HDMI Live Monitor
             hdmiActive: false,
             hdmiStream: null,
+            isFullScreenView: false,
             flipH: false,
             flipV: false,
             rotateDeg: 0,
@@ -1146,46 +1153,107 @@
             document.getElementById('btn-grid').classList.toggle('border-studio-orange', state.showGrid);
         }
 
+        async function toggleTrueFullScreen() {
+            state.isFullScreenView = !state.isFullScreenView;
+            const elem = document.documentElement;
+
+            if (state.isFullScreenView) {
+                try {
+                    if (elem.requestFullscreen) {
+                        await elem.requestFullscreen();
+                    } else if (elem.webkitRequestFullscreen) {
+                        await elem.webkitRequestFullscreen();
+                    }
+                } catch (e) {}
+            } else {
+                try {
+                    if (document.fullscreenElement || document.webkitFullscreenElement) {
+                        if (document.exitFullscreen) await document.exitFullscreen();
+                        else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+                    }
+                } catch (e) {}
+            }
+
+            applyFullScreenLayout();
+        }
+
+        function applyFullScreenLayout() {
+            const fs = state.isFullScreenView;
+            const header = document.querySelector('header');
+            const filmstrip = document.getElementById('filmstrip-bar');
+            const video = document.getElementById('hdmi-video');
+
+            if (header) header.classList.toggle('hidden', fs);
+            if (filmstrip && state.items.length > 0) {
+                filmstrip.classList.toggle('hidden', fs);
+            }
+
+            // Fill 100% viewport cleanly and keep QR card visible
+            video.classList.toggle('object-cover', fs);
+            video.classList.toggle('object-contain', !fs);
+
+            document.getElementById('icon-fs-expand').classList.toggle('hidden', fs);
+            document.getElementById('icon-fs-compress').classList.toggle('hidden', !fs);
+            document.getElementById('btn-fullscreen').classList.toggle('border-studio-orange', fs);
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && state.isFullScreenView) {
+                state.isFullScreenView = false;
+                applyFullScreenLayout();
+            }
+        });
+        document.addEventListener('webkitfullscreenchange', () => {
+            if (!document.webkitFullscreenElement && state.isFullScreenView) {
+                state.isFullScreenView = false;
+                applyFullScreenLayout();
+            }
+        });
+
         /**
          * ============================================================================
-         * 2. DUAL-CARD SWAP BATCH UPLOADER + SMART SONY SD FILTER + PARALLEL QUEUE
+         * 2. DUAL-CARD SWAP BATCH UPLOADER & SMART SONY SD FILTER
          * ============================================================================
          */
         function triggerSdCardPicker() {
+            acquireWakeLock();
             document.getElementById('sd-card-input').click();
         }
 
-        function isValidSonySdAsset(file, relativePath = '') {
-            const pathUpper = relativePath.toUpperCase();
-            if (pathUpper.includes('AVF_INFO') || pathUpper.includes('PRIVATE') || pathUpper.includes('THMBNL')) {
-                return false;
-            }
-            const lower = file.name.toLowerCase();
-            if (lower.startsWith('.')) return false;
+        function isValidSonyCameraFile(file) {
+            const name = file.name.toLowerCase();
+            const relPath = (file.webkitRelativePath || '').toUpperCase();
 
-            const isJpg = lower.endsWith('.jpg') || lower.endsWith('.jpeg');
-            const isArw = lower.endsWith('.arw');
+            // Skip hidden files and Sony system folders (AVF_INFO, PRIVATE, THM, MP4)
+            if (name.startsWith('.')) return false;
+            if (relPath.includes('AVF_INFO') || relPath.includes('PRIVATE/SONY') || relPath.includes('CLIP')) return false;
+            if (name.endsWith('.thm') || name.endsWith('.mp4') || name.endsWith('.xml') || name.endsWith('.dat')) return false;
+
+            const isJpg = name.endsWith('.jpg') || name.endsWith('.jpeg');
+            const isArw = name.endsWith('.arw');
             if (!isJpg && !isArw) return false;
 
-            // Ignore camera-generated thumbnails (< 200 KB)
-            if (file.size < 200 * 1024) return false;
+            // Skip embedded Sony thumbnails under 200 KB
+            if (isJpg && file.size > 0 && file.size < 200 * 1024) return false;
 
             return true;
         }
 
-        function generateFormattedFilename(originalName) {
+        function generateAutoFilename(originalName) {
             const extMatch = originalName.match(/(\.[^.]+)$/);
             const ext = extMatch ? extMatch[1].toLowerCase() : '.jpg';
+            const num = String(state.seqCounter++).padStart(3, '0');
+            persistSettingsToLocalStorage();
+
+            if (state.namingPrefix) {
+                return `${state.namingPrefix}${num}${ext}`;
+            }
 
             const now = new Date();
             const yyyy = now.getFullYear();
             const mm = String(now.getMonth() + 1).padStart(2, '0');
             const dd = String(now.getDate()).padStart(2, '0');
-            const seq = String(state.seqCounter++).padStart(3, '0');
-            persistSettingsToLocalStorage();
-
-            const prefix = state.namingPrefix ? state.namingPrefix : `${yyyy}-${mm}-${dd}_`;
-            return `${prefix}${seq}${ext}`;
+            return `${yyyy}-${mm}-${dd}_${num}${ext}`;
         }
 
         async function handleSdCardBatchFiles(event) {
@@ -1193,49 +1261,42 @@
             if (!files.length) return;
 
             state.cardSwapCount++;
-            const swapBadge = document.getElementById('card-swap-badge');
-            swapBadge.textContent = `Card #${state.cardSwapCount}`;
-            swapBadge.classList.remove('hidden');
+            const badge = document.getElementById('card-swap-badge');
+            badge.textContent = `Card #${state.cardSwapCount}`;
+            badge.classList.remove('hidden');
 
-            acquireWakeLock();
-
-            // Sort chronologically by lastModified so batch sequence is ordered cleanly
-            files.sort((a, b) => a.lastModified - b.lastModified);
-
-            let newPhotosCount = 0;
+            let imported = 0;
             for (const file of files) {
-                const relPath = file.webkitRelativePath || file.name;
-                if (!isValidSonySdAsset(file, relPath)) continue;
+                if (!isValidSonyCameraFile(file)) continue;
 
-                // Deduplication signature across dual-card swaps
-                const signature = `${file.name}_${file.size}_${file.lastModified}`;
-                if (state.processedSignatures.has(signature)) continue;
+                const sig = `${file.name}_${file.size}_${file.lastModified}`;
+                if (state.processedSignatures.has(sig)) continue;
+                state.processedSignatures.add(sig);
 
-                state.processedSignatures.add(signature);
-                await processAndQueueSdFile(file);
-                newPhotosCount++;
+                await ingestSdCardFile(file);
+                imported++;
             }
 
-            if (newPhotosCount > 0) {
-                showPillToast(`Card #${state.cardSwapCount}: ${newPhotosCount} foto baru masuk antrean paralel`);
+            if (imported > 0) {
+                showPillToast(`Card #${state.cardSwapCount}: ${imported} foto baru diproses`);
             } else {
-                showPillToast(`Card #${state.cardSwapCount}: Semua foto sudah pernah diunggah`);
+                showPillToast(`Card #${state.cardSwapCount}: Tidak ada foto baru (duplikat/sistem dilewati)`);
             }
 
             event.target.value = '';
         }
 
-        async function processAndQueueSdFile(file) {
+        async function ingestSdCardFile(file) {
             const isArw = file.name.toLowerCase().endsWith('.arw');
-            const customName = generateFormattedFilename(file.name);
+            const customName = generateAutoFilename(file.name);
 
             if (isArw) {
-                const renamedRaw = new File([file], customName, { type: 'image/x-sony-arw', lastModified: file.lastModified });
+                const renamedFile = new File([file], customName, { type: 'image/x-sony-arw', lastModified: file.lastModified });
                 addPhotoToStudio({
                     name: customName,
                     ext: 'ARW',
                     previewUrl: null,
-                    fileObj: renamedRaw,
+                    fileObj: renamedFile,
                     picked: !state.uploadPickedOnly,
                     mirrored: false
                 });
