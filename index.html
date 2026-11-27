@@ -376,19 +376,27 @@
 
             <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto text-xs">
                 
-                <!-- OAuth Client ID & Target Folder ID -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- OAuth Client ID -->
                     <div class="space-y-1">
                         <label for="cfg-client-id" class="block font-bold text-zinc-300">Google OAuth Client ID</label>
                         <input type="text" id="cfg-client-id" placeholder="123456-abc.apps.googleusercontent.com" 
                             class="w-full bg-black/60 border border-white/15 focus:border-studio-orange rounded-xl px-3 py-2.5 font-mono text-zinc-100 placeholder-zinc-600 outline-none">
                     </div>
 
+                    <!-- Target Folder ID -->
                     <div class="space-y-1">
                         <label for="cfg-folder-id" class="block font-bold text-zinc-300">Google Drive Folder ID</label>
                         <input type="text" id="cfg-folder-id" placeholder="1A2b3C4d5E6f7G8h9I" 
                             class="w-full bg-black/60 border border-white/15 focus:border-studio-orange rounded-xl px-3 py-2.5 font-mono text-zinc-100 placeholder-zinc-600 outline-none">
                     </div>
+                </div>
+
+                <!-- Client Portal (CreaGallery) Drive API Key for Auto-Loading Gallery -->
+                <div class="space-y-1">
+                    <label for="cfg-gallery-api-key" class="block font-bold text-zinc-300">Google Drive API Key (Untuk Portal Galeri Klien)</label>
+                    <input type="password" id="cfg-gallery-api-key" placeholder="AIzaSy... (Opsional: agar gallery.html otomatis memuat foto)" 
+                        class="w-full bg-black/60 border border-white/15 focus:border-studio-orange rounded-xl px-3 py-2 font-mono text-zinc-100 placeholder-zinc-600 outline-none">
                 </div>
 
                 <!-- Upload Quality (Original 24.2MP vs Fast Client Preview 2048px) -->
@@ -500,6 +508,7 @@
             // Persisted Studio Settings
             clientId: '',
             folderId: '',
+            galleryApiKey: '',
             namingPrefix: '',             // Empty = auto YYYY-MM-DD_001.jpg
             uploadQuality: 'original',    // 'original' (24.2MP) | 'fast' (2048px)
             autoMirrorLandscape: false,
@@ -711,6 +720,7 @@
                     const cfg = JSON.parse(raw);
                     state.clientId = cfg.clientId || '';
                     state.folderId = cfg.folderId || '';
+                    state.galleryApiKey = cfg.galleryApiKey || '';
                     state.namingPrefix = cfg.namingPrefix || '';
                     state.uploadQuality = cfg.uploadQuality || 'original';
                     state.autoMirrorLandscape = Boolean(cfg.autoMirrorLandscape);
@@ -727,6 +737,7 @@
                 localStorage.setItem(CONFIG_KEY, JSON.stringify({
                     clientId: state.clientId,
                     folderId: state.folderId,
+                    galleryApiKey: state.galleryApiKey,
                     namingPrefix: state.namingPrefix,
                     uploadQuality: state.uploadQuality,
                     autoMirrorLandscape: state.autoMirrorLandscape,
@@ -740,6 +751,7 @@
         function populateSettingsModal() {
             document.getElementById('cfg-client-id').value = state.clientId;
             document.getElementById('cfg-folder-id').value = state.folderId;
+            document.getElementById('cfg-gallery-api-key').value = state.galleryApiKey;
             document.getElementById('cfg-prefix').value = state.namingPrefix;
             document.getElementById('cfg-auto-mirror').checked = state.autoMirrorLandscape;
             document.getElementById('cfg-pick-only').checked = state.uploadPickedOnly;
@@ -810,6 +822,7 @@
         function readSettingsInputs() {
             state.clientId = document.getElementById('cfg-client-id').value.trim();
             state.folderId = document.getElementById('cfg-folder-id').value.trim();
+            state.galleryApiKey = document.getElementById('cfg-gallery-api-key').value.trim();
             state.namingPrefix = document.getElementById('cfg-prefix').value.trim();
             state.autoMirrorLandscape = document.getElementById('cfg-auto-mirror').checked;
             state.uploadPickedOnly = document.getElementById('cfg-pick-only').checked;
@@ -830,6 +843,7 @@
                 exportedAt: new Date().toISOString(),
                 clientId: state.clientId,
                 folderId: state.folderId,
+                galleryApiKey: state.galleryApiKey,
                 namingPrefix: state.namingPrefix,
                 uploadQuality: state.uploadQuality,
                 autoMirrorLandscape: state.autoMirrorLandscape,
@@ -869,6 +883,7 @@
                 const parsed = JSON.parse(raw);
                 state.clientId = parsed.clientId || '';
                 state.folderId = parsed.folderId || '';
+                state.galleryApiKey = parsed.galleryApiKey || '';
                 state.namingPrefix = parsed.namingPrefix || '';
                 state.uploadQuality = parsed.uploadQuality || 'original';
                 state.autoMirrorLandscape = Boolean(parsed.autoMirrorLandscape);
@@ -971,13 +986,20 @@
 
         /**
          * ============================================================================
-         * 100% OFFLINE-CAPABLE QRCODE.JS (LEVEL H + CENTER LOGO + SVG FALLBACK)
+         * 100% OFFLINE-CAPABLE QRCODE.JS (LEVEL H + CENTER LOGO + CREAGALLERY LINK)
          * ============================================================================
          */
         function getDriveFolderUrl() {
-            return state.folderId
-                ? `https://drive.google.com/drive/folders/${state.folderId}`
-                : 'https://drive.google.com/drive/my-drive';
+            // Automatically points to CreaGallery Client Portal (gallery.html) in the same repo
+            const basePath = window.location.pathname.replace(/[^/]*$/, '');
+            const galleryUrl = new URL(`${basePath}gallery.html`, window.location.origin);
+            if (state.folderId) {
+                galleryUrl.searchParams.set('folderId', state.folderId);
+            }
+            if (state.galleryApiKey) {
+                galleryUrl.searchParams.set('key', state.galleryApiKey);
+            }
+            return galleryUrl.toString();
         }
 
         function renderQrElement(containerId, sizePx) {
@@ -1019,8 +1041,8 @@
             renderQrElement('modal-qr-render', 220);
             document.getElementById('qr-share-url').value = getDriveFolderUrl();
             document.getElementById('qr-folder-status-note').textContent = state.folderId
-                ? 'Scan QR di atas dengan kamera HP klien untuk langsung melihat & mengunduh foto.'
-                : 'Folder ID belum diisi di Settings (saat ini mengarah ke Google Drive utama).';
+                ? 'Scan QR di atas dengan kamera HP klien untuk membuka CreaGallery & mengunduh foto sesi ini.'
+                : 'Folder ID belum diisi di Settings (QR saat ini membuka CreaGallery tanpa folder aktif).';
         }
 
         function toggleQrOverlay() {
