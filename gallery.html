@@ -33,33 +33,41 @@
     <div id="root"></div>
 
     <script type="text/babel">
-        const { useState, useMemo, useEffect, useCallback } = React;
+        const { useState, useMemo, useEffect, useCallback, useRef } = React;
 
+        // Inline Crisp SVG Icons
         const Icon = ({ name, className = 'w-4 h-4', fill = 'none' }) => {
             const icons = {
                 camera: <><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></>,
-                sliders: <><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></>,
-                eye: <><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></>,
-                heart: <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>,
+                layout: <><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></>,
+                grid: <><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></>,
+                columns: <><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/></>,
+                sparkles: <><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></>,
+                heart: <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>,
                 download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></>,
                 share: <><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></>,
-                folder: <><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></>,
-                refresh: <><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></>,
-                play: <polygon points="5 3 19 12 5 21 5 3"/>,
-                pause: <><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></>,
-                image: <><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></>,
+                eye: <><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></>,
+                edit: <><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></>,
+                plus: <><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>,
+                trash: <><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></>,
+                folder: <><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></>,
+                copy: <><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></>,
+                check: <polyline points="20 6 9 17 4 12"/>,
                 x: <><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>,
                 chevLeft: <polyline points="15 18 9 12 15 6"/>,
                 chevRight: <polyline points="9 18 15 12 9 6"/>,
                 maximize: <><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></>,
-                check: <polyline points="20 6 9 17 4 12"/>,
-                external: <><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></>,
-                presentation: <><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></>,
-                sparkles: <><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></>,
-                layout: <><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></>,
-                edit: <><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></>,
-                key: <><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></>,
-                trash: <><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></>
+                sliders: <><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></>,
+                image: <><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></>,
+                book: <><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></>,
+                sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></>,
+                moon: <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>,
+                coffee: <><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></>,
+                refresh: <><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></>,
+                play: <polygon points="5 3 19 12 5 21 5 3"/>,
+                pause: <><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></>,
+                key: <><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></>,
+                presentation: <><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></>
             };
             return (
                 <svg className={className} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -77,32 +85,46 @@
                 setFailed(false);
             }, [src]);
 
-            const handleError = () => {
-                if (fallbackSrc && currentSrc !== fallbackSrc) {
-                    setCurrentSrc(fallbackSrc);
-                } else {
-                    setFailed(true);
-                }
-            };
-
             if (failed) {
                 return (
-                    <div role="img" aria-label={alt} className={`${className} aspect-[4/3] flex items-center justify-center bg-zinc-900 text-zinc-500 text-xs font-mono p-4 text-center`} {...rest}>
-                        {alt}
+                    <div
+                        role="img"
+                        aria-label={alt}
+                        className={`${className} aspect-[4/3] items-center justify-center text-zinc-400 bg-zinc-900 border border-white/10`}
+                        style={{ display: 'flex' }}
+                    >
+                        <Icon name="image" className="w-8 h-8 opacity-50" />
                     </div>
                 );
             }
-            return <img src={currentSrc} alt={alt} className={className} onError={handleError} {...rest} />;
+
+            return (
+                <img
+                    src={currentSrc}
+                    alt={alt}
+                    className={className}
+                    onError={() => {
+                        if (fallbackSrc && currentSrc !== fallbackSrc) {
+                            setCurrentSrc(fallbackSrc);
+                        } else {
+                            setFailed(true);
+                        }
+                    }}
+                    {...rest}
+                />
+            );
         }
 
-        const STORAGE_KEY = 'creagallery_showcase_v2';
-        const FAVORITES_KEY = 'creagallery_client_favorites_v2';
+        const STORAGE_KEY = 'creagallery_clean_v1';
+        const FAV_STORAGE_KEY = 'creagallery_client_favs_v1';
 
         function App() {
             const urlParams = useMemo(() => new URLSearchParams(window.location.search), []);
             const isAdminParam = urlParams.get('admin') === '1';
             const queryFolderId = urlParams.get('folderId') || '';
             const queryApiKey = urlParams.get('key') || '';
+            const queryTitle = urlParams.get('title') || '';
+            const queryStudio = urlParams.get('studio') || '';
 
             const [viewMode, setViewMode] = useState(isAdminParam ? 'editor' : 'client');
             const [activeEditorTab, setActiveEditorTab] = useState('drive');
@@ -110,11 +132,13 @@
             const [photos, setPhotos] = useState([]);
             const [favoriteIds, setFavoriteIds] = useState(() => {
                 try {
-                    return new Set(JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]'));
+                    const savedFavs = JSON.parse(localStorage.getItem(FAV_STORAGE_KEY) || '[]');
+                    return new Set(Array.isArray(savedFavs) ? savedFavs : []);
                 } catch (e) {
                     return new Set();
                 }
             });
+
             const [activeFilter, setActiveFilter] = useState('all');
 
             const [projectConfig, setProjectConfig] = useState(() => {
@@ -123,10 +147,10 @@
                     saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}').projectConfig || {};
                 } catch (e) {}
                 return {
-                    title: saved.title || 'Creawalk-Booth Gallery',
-                    subtitle: saved.subtitle || 'Koleksi foto eksklusif Anda. Tandai foto favorit (❤️) atau unduh langsung dalam kualitas HD.',
+                    title: queryTitle || saved.title || 'Creawalk-Booth Gallery',
+                    subtitle: saved.subtitle || 'Koleksi foto eksklusif Anda. Tandai foto favorit (❤️) atau simpan langsung ke galeri HP.',
                     shootDate: saved.shootDate || new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
-                    studioName: saved.studioName || 'Creawalk Studio',
+                    studioName: queryStudio || saved.studioName || 'Creawalk Studio',
                     driveFolderUrl: queryFolderId
                         ? `https://drive.google.com/drive/folders/${queryFolderId}`
                         : (saved.driveFolderUrl || '')
@@ -144,8 +168,8 @@
                     gap: saved.gap || 'medium',
                     radius: saved.radius || 'rounded',
                     theme: saved.theme || 'obsidian',
-                    showFilenames: saved.showFilenames !== undefined ? saved.showFilenames : false,
-                    allowDownload: saved.allowDownload !== undefined ? saved.allowDownload : true
+                    allowDownload: saved.allowDownload !== undefined ? saved.allowDownload : true,
+                    showFilenames: saved.showFilenames !== undefined ? saved.showFilenames : false
                 };
             });
 
@@ -158,33 +182,42 @@
                 }
             });
 
-            const [autoPollLive, setAutoPollLive] = useState(true);
-            const [isScanningFolder, setIsScanningFolder] = useState(false);
-            const [driveErrorMsg, setDriveErrorMsg] = useState('');
-            const [driveSyncStatus, setDriveSyncStatus] = useState('');
-            const [lastSyncedTime, setLastSyncedTime] = useState('');
-
-            const [driveImportMode, setDriveImportMode] = useState('folder');
             const [driveInputUrl, setDriveInputUrl] = useState('');
             const [driveInputFilename, setDriveInputFilename] = useState('');
-            const [bulkLinksInput, setBulkLinksInput] = useState('');
+            const [isScanningFolder, setIsScanningFolder] = useState(false);
+            const [driveSyncStatus, setDriveSyncStatus] = useState('');
+            const [driveErrorMsg, setDriveErrorMsg] = useState('');
+            const [lastSyncedTime, setLastSyncedTime] = useState('');
 
             const [activeSlideIdx, setActiveSlideIdx] = useState(0);
             const [isSlideshowPlaying, setIsSlideshowPlaying] = useState(false);
             const [slideshowSpeed, setSlideshowSpeed] = useState(4000);
             const [lightboxIndex, setLightboxIndex] = useState(null);
+            const [isSharingNative, setIsSharingNative] = useState(false);
+
+            const touchStartX = useRef(null);
+            const touchStartY = useRef(null);
+            const initialPhotoIdsRef = useRef(null);
+            const [newBadgeIds, setNewBadgeIds] = useState(() => new Set());
 
             const [shareModalOpen, setShareModalOpen] = useState(false);
             const [copiedShareLink, setCopiedShareLink] = useState(false);
-            const [copiedFavoritesList, setCopiedFavoritesList] = useState(false);
+            const [copiedFavList, setCopiedFavList] = useState(false);
             const [toastMessage, setToastMessage] = useState(null);
 
-            const showToast = (msg) => {
+            const showToast = useCallback((msg) => {
                 setToastMessage(msg);
-                setTimeout(() => setToastMessage(null), 3000);
-            };
+                setTimeout(() => setToastMessage(null), 3200);
+            }, []);
 
             useEffect(() => {
+                try {
+                    localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(Array.from(favoriteIds)));
+                } catch (e) {}
+            }, [favoriteIds]);
+
+            useEffect(() => {
+                if (!isAdminParam) return;
                 try {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify({
                         projectConfig,
@@ -192,13 +225,7 @@
                         driveApiKey
                     }));
                 } catch (e) {}
-            }, [projectConfig, layoutConfig, driveApiKey]);
-
-            useEffect(() => {
-                try {
-                    localStorage.setItem(FAVORITES_KEY, JSON.stringify(Array.from(favoriteIds)));
-                } catch (e) {}
-            }, [favoriteIds]);
+            }, [projectConfig, layoutConfig, driveApiKey, isAdminParam]);
 
             const extractDriveFolderId = (url) => {
                 if (!url) return null;
@@ -206,7 +233,7 @@
                 if (match && match[1]) return match[1];
                 const idParam = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
                 if (idParam && idParam[1]) return idParam[1];
-                if (/^[a-zA-Z0-9_-]{15,}$/.test(url.trim())) return url.trim();
+                if (/^[a-zA-Z0-9_-]{18,}$/.test(url.trim())) return url.trim();
                 return null;
             };
 
@@ -217,42 +244,68 @@
                 if (fileIdMatch && fileIdMatch[1]) return fileIdMatch[1];
                 const idParamMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
                 if (idParamMatch && idParamMatch[1]) return idParamMatch[1];
-                if (!trimmed.startsWith('http') && trimmed.length >= 18 && /^[a-zA-Z0-9_-]+$/.test(trimmed)) {
+                if (!trimmed.startsWith('http') && trimmed.length >= 20 && /^[a-zA-Z0-9_-]+$/.test(trimmed)) {
                     return trimmed;
                 }
                 return null;
             };
 
-            const fetchDriveFolderLive = useCallback(async (silent = false) => {
+            const syncDriveFolder = useCallback(async (silent = false) => {
                 const folderId = extractDriveFolderId(projectConfig.driveFolderUrl);
                 if (!folderId) {
-                    if (!silent) setDriveErrorMsg('Folder ID Google Drive belum diatur.');
+                    if (!silent) showToast('Masukkan Link Folder Google Drive yang valid.');
                     return;
                 }
 
                 if (!driveApiKey.trim()) {
-                    setDriveErrorMsg('Google Drive API Key belum diisi di Settings Creawalk-Booth (kolom "Google Drive API Key").');
+                    setDriveErrorMsg('Google Drive API Key belum disetel di Settings Creawalk-Booth agar galeri bisa memuat foto otomatis.');
+                    if (!silent) showToast('Masukkan Google Drive API Key di Settings Booth agar foto otomatis muncul.');
                     return;
                 }
 
                 if (!silent) setIsScanningFolder(true);
-                setDriveErrorMsg('');
-
                 try {
                     const query = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
                     const fields = encodeURIComponent('files(id,name,mimeType,size,imageMediaMetadata,thumbnailLink,createdTime)');
-                    const apiUrl = `https://www.googleapis.com/drive/v3/files?q=${query}&orderBy=createdTime desc&fields=${fields}&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(driveApiKey.trim())}`;
+                    const apiUrl = `https://www.googleapis.com/drive/v3/files?q=${query}&fields=${fields}&orderBy=createdTime desc&pageSize=200&key=${driveApiKey.trim()}`;
 
                     const res = await fetch(apiUrl, { cache: 'no-store' });
                     const data = await res.json();
 
                     if (data.error) {
-                        throw new Error(data.error.message || 'Gagal membaca folder Google Drive');
+                        throw new Error(data.error.message || 'Gagal membaca isi folder Google Drive');
                     }
 
                     const imageFiles = (data.files || []).filter(
                         (f) => f.mimeType?.startsWith('image/') || /\.(jpg|jpeg|png|webp)$/i.test(f.name || '')
                     );
+
+                    const incomingIds = new Set(imageFiles.map((f) => f.id));
+                    if (initialPhotoIdsRef.current === null) {
+                        initialPhotoIdsRef.current = incomingIds;
+                    } else {
+                        const newlyArrived = [];
+                        imageFiles.forEach((f) => {
+                            if (!initialPhotoIdsRef.current.has(f.id)) {
+                                initialPhotoIdsRef.current.add(f.id);
+                                newlyArrived.push(f.id);
+                            }
+                        });
+                        if (newlyArrived.length > 0) {
+                            setNewBadgeIds((prev) => {
+                                const next = new Set(prev);
+                                newlyArrived.forEach((id) => next.add(id));
+                                return next;
+                            });
+                            setTimeout(() => {
+                                setNewBadgeIds((prev) => {
+                                    const next = new Set(prev);
+                                    newlyArrived.forEach((id) => next.delete(id));
+                                    return next;
+                                });
+                            }, 90000);
+                        }
+                    }
 
                     setPhotos(imageFiles.map((f) => ({
                         id: f.id,
@@ -266,75 +319,46 @@
                         size: f.size ? `${(Number(f.size) / (1024 * 1024)).toFixed(1)} MB` : 'HD'
                     })));
 
-                    const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                    setLastSyncedTime(nowStr);
-                    setDriveSyncStatus(`Tersinkronisasi (${imageFiles.length} foto) • ${nowStr}`);
+                    setDriveErrorMsg('');
+                    setLastSyncedTime(new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+                    setDriveSyncStatus(`Terhubung • ${imageFiles.length} foto dimuat dari Google Drive.`);
                     if (!silent) showToast(`Berhasil memuat ${imageFiles.length} foto dari Google Drive!`);
                 } catch (err) {
-                    setDriveErrorMsg(err.message);
-                    if (!silent) showToast(`Error: ${err.message}`);
+                    setDriveErrorMsg(err.message || 'Gagal sinkronisasi Google Drive.');
+                    if (!silent) showToast(`Gagal sinkronisasi: ${err.message}`);
                 } finally {
                     if (!silent) setIsScanningFolder(false);
                 }
-            }, [projectConfig.driveFolderUrl, driveApiKey]);
+            }, [projectConfig.driveFolderUrl, driveApiKey, showToast]);
 
-            // Auto-fetch on mount & poll every 8 seconds for fast booth updates
             useEffect(() => {
                 const folderId = extractDriveFolderId(projectConfig.driveFolderUrl);
                 if (!folderId) return;
 
-                fetchDriveFolderLive(true);
-                if (!autoPollLive) return;
+                syncDriveFolder(true);
+                if (!driveApiKey.trim()) return;
 
-                const timer = setInterval(() => {
-                    fetchDriveFolderLive(true);
-                }, 8000);
-                return () => clearInterval(timer);
-            }, [projectConfig.driveFolderUrl, driveApiKey, autoPollLive, fetchDriveFolderLive]);
+                const interval = setInterval(() => syncDriveFolder(true), 8000);
+                return () => clearInterval(interval);
+            }, [projectConfig.driveFolderUrl, driveApiKey, syncDriveFolder]);
 
-            const handleAddSingleDriveFile = (e) => {
+            const handleAddSinglePhoto = (e) => {
                 e.preventDefault();
                 if (!driveInputUrl.trim()) return;
-                const raw = driveInputUrl.trim();
-                const fileId = extractDriveFileId(raw);
-                const cleanName = driveInputFilename.trim() || `Photo_${photos.length + 1}.jpg`;
-
-                const item = {
-                    id: fileId || `DRV_${Date.now()}`,
-                    driveFileId: fileId || undefined,
-                    filename: cleanName,
-                    url: fileId ? `https://lh3.googleusercontent.com/d/${fileId}=s1600` : raw,
-                    fallbackUrl: fileId ? `https://drive.google.com/thumbnail?id=${fileId}&sz=w1600` : raw,
+                const extractedId = extractDriveFileId(driveInputUrl.trim());
+                const filename = driveInputFilename.trim() || `Photo_${photos.length + 1}.jpg`;
+                const newPhoto = {
+                    id: extractedId || `IMG_${Date.now()}`,
+                    driveFileId: extractedId || undefined,
+                    filename,
+                    url: extractedId ? `https://lh3.googleusercontent.com/d/${extractedId}` : driveInputUrl.trim(),
                     dimensions: 'HD Photo',
-                    size: 'Original'
+                    size: 'HD'
                 };
-
-                setPhotos((prev) => [item, ...prev]);
+                setPhotos((prev) => [newPhoto, ...prev]);
                 setDriveInputUrl('');
                 setDriveInputFilename('');
-                showToast(`Foto "${cleanName}" ditambahkan.`);
-            };
-
-            const handleBulkImport = (e) => {
-                e.preventDefault();
-                if (!bulkLinksInput.trim()) return;
-                const lines = bulkLinksInput.split('\n').map((l) => l.trim()).filter(Boolean);
-                const newItems = lines.map((line, idx) => {
-                    const fId = extractDriveFileId(line);
-                    return {
-                        id: fId || `BLK_${Date.now()}_${idx}`,
-                        driveFileId: fId || undefined,
-                        filename: `Photo_${photos.length + idx + 1}.jpg`,
-                        url: fId ? `https://lh3.googleusercontent.com/d/${fId}=s1600` : line,
-                        fallbackUrl: fId ? `https://drive.google.com/thumbnail?id=${fId}&sz=w1600` : line,
-                        dimensions: 'HD Photo',
-                        size: 'Original'
-                    };
-                });
-
-                setPhotos((prev) => [...newItems, ...prev]);
-                setBulkLinksInput('');
-                showToast(`${newItems.length} foto ditambahkan.`);
+                showToast(`Foto "${filename}" ditambahkan.`);
             };
 
             const toggleFavorite = (id, e) => {
@@ -363,15 +387,9 @@
                 return photos;
             }, [photos, activeFilter, favoriteIds]);
 
-            const favoriteCount = useMemo(() => {
-                return photos.filter((p) => favoriteIds.has(p.id)).length;
-            }, [photos, favoriteIds]);
-
             useEffect(() => {
-                if (activeSlideIdx >= filteredPhotos.length) {
-                    setActiveSlideIdx(0);
-                }
-            }, [activeFilter, filteredPhotos.length, activeSlideIdx]);
+                setActiveSlideIdx(0);
+            }, [activeFilter, photos.length]);
 
             useEffect(() => {
                 if (!isSlideshowPlaying || filteredPhotos.length <= 1) return;
@@ -385,6 +403,24 @@
                 return () => clearInterval(timer);
             }, [isSlideshowPlaying, slideshowSpeed, filteredPhotos.length, lightboxIndex]);
 
+            useEffect(() => {
+                const handleKeyDown = (e) => {
+                    if (lightboxIndex === null) return;
+                    if (e.key === 'Escape') {
+                        setIsSlideshowPlaying(false);
+                        setLightboxIndex(null);
+                    }
+                    if (e.key === 'ArrowRight') {
+                        setLightboxIndex((prev) => (prev + 1) % filteredPhotos.length);
+                    }
+                    if (e.key === 'ArrowLeft') {
+                        setLightboxIndex((prev) => (prev - 1 + filteredPhotos.length) % filteredPhotos.length);
+                    }
+                };
+                window.addEventListener('keydown', handleKeyDown);
+                return () => window.removeEventListener('keydown', handleKeyDown);
+            }, [lightboxIndex, filteredPhotos.length]);
+
             const handleDownloadSinglePhoto = (photo, e) => {
                 if (e) e.stopPropagation();
                 if (!photo) return;
@@ -395,40 +431,75 @@
                 window.open(targetUrl, '_blank', 'noopener,noreferrer');
             };
 
-            useEffect(() => {
-                const handleKeyDown = (e) => {
-                    if (lightboxIndex === null) return;
-                    if (e.key === 'Escape') setLightboxIndex(null);
-                    if (e.key === 'ArrowRight') setLightboxIndex((prev) => (prev + 1) % filteredPhotos.length);
-                    if (e.key === 'ArrowLeft') setLightboxIndex((prev) => (prev - 1 + filteredPhotos.length) % filteredPhotos.length);
-                };
-                window.addEventListener('keydown', handleKeyDown);
-                return () => window.removeEventListener('keydown', handleKeyDown);
-            }, [lightboxIndex, filteredPhotos.length]);
+            const handleSaveOrShareNative = async (photo, e) => {
+                if (e) e.stopPropagation();
+                if (!photo) return;
 
-            const copyTextFallback = (text) => {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
+                if (navigator.share && navigator.canShare) {
+                    setIsSharingNative(true);
+                    showToast('Menyiapkan foto untuk disimpan / dibagikan...');
+                    try {
+                        const res = await fetch(photo.url, { mode: 'cors' });
+                        const blob = await res.blob();
+                        const ext = blob.type === 'image/png' ? 'png' : 'jpg';
+                        const safeName = photo.filename.includes('.') ? photo.filename : `${photo.filename}.${ext}`;
+                        const file = new File([blob], safeName, { type: blob.type || 'image/jpeg' });
+
+                        if (navigator.canShare({ files: [file] })) {
+                            await navigator.share({
+                                files: [file],
+                                title: projectConfig.title
+                            });
+                            setIsSharingNative(false);
+                            return;
+                        }
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') {
+                            setIsSharingNative(false);
+                            return;
+                        }
+                    }
+                    setIsSharingNative(false);
+                }
+
+                handleDownloadSinglePhoto(photo);
             };
 
-            const handleCopyFavoritesList = () => {
+            const handleLightboxTouchStart = (e) => {
+                if (e.touches && e.touches.length === 1) {
+                    touchStartX.current = e.touches[0].clientX;
+                    touchStartY.current = e.touches[0].clientY;
+                }
+            };
+
+            const handleLightboxTouchEnd = (e) => {
+                if (touchStartX.current === null || !e.changedTouches || e.changedTouches.length === 0) return;
+                const dx = e.changedTouches[0].clientX - touchStartX.current;
+                const dy = e.changedTouches[0].clientY - touchStartY.current;
+                touchStartX.current = null;
+                touchStartY.current = null;
+
+                if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                    if (dx < 0) {
+                        setLightboxIndex((prev) => (prev + 1) % filteredPhotos.length);
+                    } else {
+                        setLightboxIndex((prev) => (prev - 1 + filteredPhotos.length) % filteredPhotos.length);
+                    }
+                }
+            };
+
+            const handleCopyFavoriteList = () => {
                 const favPhotos = photos.filter((p) => favoriteIds.has(p.id));
                 if (favPhotos.length === 0) {
-                    showToast('Belum ada foto yang ditandai favorit.');
+                    showToast('Belum ada foto yang ditandai favorit (❤️).');
                     return;
                 }
-                const listText = [
-                    `Foto Favorit — ${projectConfig.title} (${favPhotos.length} foto):`,
-                    ...favPhotos.map((p, i) => `${i + 1}. ${p.filename}`)
-                ].join('\n');
-                copyTextFallback(listText);
-                setCopiedFavoritesList(true);
+                const lines = favPhotos.map((p, i) => `${i + 1}. ${p.filename}`).join('\n');
+                const text = `Foto Favorit — ${projectConfig.title}\nTotal: ${favPhotos.length} foto\n\n${lines}`;
+                navigator.clipboard.writeText(text);
+                setCopiedFavList(true);
                 showToast(`${favPhotos.length} nama foto favorit berhasil disalin!`);
-                setTimeout(() => setCopiedFavoritesList(false), 2500);
+                setTimeout(() => setCopiedFavList(false), 2500);
             };
 
             const buildClientShareUrl = () => {
@@ -437,6 +508,8 @@
                 const params = new URLSearchParams();
                 if (folderId) params.set('folderId', folderId);
                 if (driveApiKey.trim()) params.set('key', driveApiKey.trim());
+                if (projectConfig.title) params.set('title', projectConfig.title);
+                if (projectConfig.studioName) params.set('studio', projectConfig.studioName);
                 const qs = params.toString();
                 return qs ? `${base}?${qs}` : base;
             };
@@ -445,41 +518,51 @@
                 if (layoutConfig.theme === 'pearl') {
                     return {
                         bg: 'bg-[#FAFAFB] text-zinc-900',
-                        header: 'bg-white/85 border-zinc-200/80 text-zinc-900',
-                        card: 'bg-white ring-1 ring-zinc-200/70 shadow-sm hover:shadow-xl',
+                        card: 'bg-white ring-1 ring-zinc-200/80 shadow-sm',
                         muted: 'text-zinc-500',
-                        pill: 'bg-zinc-100/90 border-zinc-200/80 text-zinc-700',
-                        accent: 'bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm'
+                        pill: 'bg-white border-zinc-200 text-zinc-700',
+                        accent: 'bg-zinc-900 text-white hover:bg-zinc-800',
+                        headerBg: 'bg-white/85 border-zinc-200/80 text-zinc-900'
                     };
                 }
                 if (layoutConfig.theme === 'sand') {
                     return {
-                        bg: 'bg-[#F6F2EB] text-stone-900',
-                        header: 'bg-[#F6F2EB]/85 border-stone-200/80 text-stone-900',
-                        card: 'bg-white ring-1 ring-stone-200/70 shadow-sm hover:shadow-xl',
+                        bg: 'bg-[#FAF6F0] text-stone-900',
+                        card: 'bg-white ring-1 ring-stone-200/80 shadow-sm',
                         muted: 'text-stone-500',
-                        pill: 'bg-stone-200/70 border-stone-300/70 text-stone-800',
-                        accent: 'bg-stone-900 text-white hover:bg-stone-800 shadow-sm'
+                        pill: 'bg-white border-stone-200 text-stone-700',
+                        accent: 'bg-stone-900 text-white hover:bg-stone-800',
+                        headerBg: 'bg-[#FAF6F0]/85 border-stone-200/80 text-stone-900'
                     };
                 }
                 return {
                     bg: 'bg-[#070B14] text-zinc-100',
-                    header: 'bg-[#070B14]/85 border-white/10 text-zinc-100',
-                    card: 'bg-[#0F1523] ring-1 ring-white/10 shadow-lg hover:shadow-2xl hover:ring-white/25',
+                    card: 'bg-[#0F1626] ring-1 ring-white/10 shadow-lg',
                     muted: 'text-zinc-400',
-                    pill: 'bg-white/[0.06] border-white/10 text-zinc-300',
-                    accent: 'bg-white text-zinc-950 hover:bg-zinc-200 shadow-md'
+                    pill: 'bg-white/5 border-white/10 text-zinc-300',
+                    accent: 'bg-sky-400 text-zinc-950 hover:bg-sky-300',
+                    headerBg: 'bg-[#070B14]/85 border-white/10 text-white'
                 };
             }, [layoutConfig.theme]);
 
             const gapClass = { tight: 'gap-2.5', medium: 'gap-5', spacious: 'gap-8' }[layoutConfig.gap];
             const masonryGapClass = { tight: 'gap-2.5 space-y-2.5', medium: 'gap-5 space-y-5', spacious: 'gap-8 space-y-8' }[layoutConfig.gap];
-            const radiusClass = { sharp: 'rounded-none', soft: 'rounded-xl', rounded: 'rounded-3xl' }[layoutConfig.radius];
-            const gridColsClass = { 2: 'grid-cols-1 sm:grid-cols-2', 3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3', 4: 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4' }[layoutConfig.columns];
-            const masonryColsClass = { 2: 'columns-1 sm:columns-2', 3: 'columns-1 sm:columns-2 lg:columns-3', 4: 'columns-1 sm:columns-2 md:columns-3 lg:columns-4' }[layoutConfig.columns];
+            const radiusClass = { sharp: 'rounded-none', soft: 'rounded-xl', rounded: 'rounded-2xl' }[layoutConfig.radius];
+
+            const gridColsClass = {
+                2: 'grid-cols-1 sm:grid-cols-2',
+                3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
+                4: 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+            }[layoutConfig.columns];
+
+            const masonryColsClass = {
+                2: 'columns-1 sm:columns-2',
+                3: 'columns-1 sm:columns-2 lg:columns-3',
+                4: 'columns-1 sm:columns-2 md:columns-3 lg:columns-4'
+            }[layoutConfig.columns];
 
             return (
-                <div className={`min-h-screen flex flex-col transition-colors duration-300 cg-body ${themeClasses.bg}`}>
+                <div className={`min-h-screen flex flex-col transition-colors duration-300 ${themeClasses.bg} cg-body`}>
                     {toastMessage && (
                         <div className="cg-toast fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-zinc-900 text-white border border-white/15 shadow-2xl">
                             <Icon name="sparkles" className="w-4 h-4 text-sky-400 shrink-0" />
@@ -487,20 +570,19 @@
                         </div>
                     )}
 
-                    {/* MINIMALIST GLASS HEADER */}
-                    <header className={`sticky top-0 z-40 h-16 backdrop-blur-xl border-b px-4 sm:px-8 flex items-center justify-between gap-3 transition-colors ${themeClasses.header}`}>
-                        <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center text-white shadow-md">
+                    <header className={`sticky top-0 z-40 h-16 backdrop-blur-xl border-b px-4 sm:px-8 flex items-center justify-between gap-3 ${themeClasses.headerBg}`}>
+                        <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-white shadow-md shrink-0">
                                 <Icon name="camera" className="w-4 h-4" />
                             </div>
-                            <div>
+                            <div className="truncate">
                                 <div className="flex items-center gap-2">
-                                    <span className="cg-display font-extrabold tracking-tight text-base sm:text-lg">
+                                    <span className="cg-display font-extrabold tracking-tight text-base sm:text-lg truncate">
                                         {projectConfig.studioName}
                                     </span>
-                                    {autoPollLive && driveApiKey.trim() && extractDriveFolderId(projectConfig.driveFolderUrl) && (
-                                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                                    {driveApiKey.trim() && projectConfig.driveFolderUrl && (
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                                             LIVE
                                         </span>
                                     )}
@@ -508,84 +590,74 @@
                             </div>
                         </div>
 
-                        {isAdminParam && (
-                            <div className="flex items-center bg-black/20 p-1 rounded-2xl border border-white/10">
-                                <button
-                                    onClick={() => setViewMode('editor')}
-                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-                                        viewMode === 'editor' ? 'bg-sky-500 text-zinc-950 shadow' : 'opacity-70 hover:opacity-100'
-                                    }`}
-                                >
-                                    <Icon name="sliders" className="w-3.5 h-3.5" />
-                                    <span>Editor</span>
-                                </button>
-                                <button
-                                    onClick={() => setViewMode('client')}
-                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-                                        viewMode === 'client' ? 'bg-emerald-400 text-zinc-950 shadow' : 'opacity-70 hover:opacity-100'
-                                    }`}
-                                >
-                                    <Icon name="eye" className="w-3.5 h-3.5" />
-                                    <span>Client View</span>
-                                </button>
-                            </div>
-                        )}
-
                         <div className="flex items-center gap-2">
-                            {extractDriveFolderId(projectConfig.driveFolderUrl) && (
-                                <button
-                                    onClick={() => fetchDriveFolderLive(false)}
-                                    disabled={isScanningFolder}
-                                    className={`flex items-center gap-1.5 px-3 py-2 rounded-full border text-xs font-semibold transition ${themeClasses.pill}`}
-                                    title="Muat Foto Terbaru"
-                                >
-                                    <Icon name="refresh" className={`w-3.5 h-3.5 ${isScanningFolder ? 'animate-spin' : ''}`} />
-                                    <span className="hidden sm:inline">Refresh</span>
-                                </button>
+                            {isAdminParam && (
+                                <div className="flex items-center bg-zinc-900/90 p-1 rounded-xl border border-white/10">
+                                    <button
+                                        onClick={() => setViewMode('editor')}
+                                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                                            viewMode === 'editor' ? 'bg-sky-500 text-zinc-950' : 'text-zinc-400 hover:text-white'
+                                        }`}
+                                    >
+                                        <Icon name="sliders" className="w-3.5 h-3.5" />
+                                        <span className="hidden sm:inline">Customize</span>
+                                    </button>
+                                    <button
+                                        onClick={() => setViewMode('client')}
+                                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                                            viewMode === 'client' ? 'bg-emerald-400 text-zinc-950' : 'text-zinc-400 hover:text-white'
+                                        }`}
+                                    >
+                                        <Icon name="eye" className="w-3.5 h-3.5" />
+                                        <span className="hidden sm:inline">Client View</span>
+                                    </button>
+                                </div>
                             )}
 
-                            {favoriteCount > 0 && (
+                            {favoriteIds.size > 0 && (
                                 <button
-                                    onClick={handleCopyFavoritesList}
-                                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-semibold transition ${themeClasses.pill}`}
+                                    onClick={handleCopyFavoriteList}
+                                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-semibold transition ${themeClasses.pill} hover:opacity-85`}
                                 >
-                                    <Icon name={copiedFavoritesList ? 'check' : 'heart'} className="w-3.5 h-3.5 text-rose-500" fill={copiedFavoritesList ? 'none' : 'currentColor'} />
-                                    <span>{copiedFavoritesList ? 'Tersalin!' : `Salin Favorit (${favoriteCount})`}</span>
+                                    <Icon name={copiedFavList ? 'check' : 'copy'} className="w-3.5 h-3.5 text-rose-500" />
+                                    <span className="hidden sm:inline">{copiedFavList ? 'Tersalin' : 'Salin Favorit'}</span>
+                                    <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-bold">
+                                        {favoriteIds.size}
+                                    </span>
                                 </button>
                             )}
 
                             {isAdminParam && (
                                 <button
                                     onClick={() => setShareModalOpen(true)}
-                                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition ${themeClasses.accent}`}
+                                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-sky-500 hover:bg-sky-400 text-zinc-950 text-xs font-bold transition shadow"
                                 >
                                     <Icon name="share" className="w-3.5 h-3.5" />
-                                    <span className="hidden sm:inline">Share</span>
+                                    <span className="hidden sm:inline">Share Link</span>
                                 </button>
                             )}
                         </div>
                     </header>
 
-                    {/* WORKSPACE */}
                     <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
                         {isAdminParam && viewMode === 'editor' && (
-                            <aside className="w-full lg:w-96 bg-[#0B101D] text-zinc-100 border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col shrink-0">
-                                <div className="p-2 border-b border-white/10 grid grid-cols-3 gap-1 bg-black/30">
+                            <aside className="w-full lg:w-80 bg-[#0B101D] border-b lg:border-b-0 lg:border-r border-white/10 text-zinc-100 flex flex-col shrink-0">
+                                <div className="p-2 border-b border-white/10 grid grid-cols-3 gap-1 bg-white/[0.02]">
                                     {[
-                                        { id: 'drive', label: 'Google Drive', icon: 'folder' },
-                                        { id: 'layout', label: 'Style & Layout', icon: 'layout' },
-                                        { id: 'branding', label: 'Branding', icon: 'edit' }
+                                        { id: 'drive', label: 'Drive', icon: 'folder' },
+                                        { id: 'layout', label: 'Style', icon: 'layout' },
+                                        { id: 'branding', label: 'Info', icon: 'edit' }
                                     ].map((tab) => (
                                         <button
                                             key={tab.id}
                                             onClick={() => setActiveEditorTab(tab.id)}
-                                            className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-semibold transition ${
+                                            className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-semibold transition ${
                                                 activeEditorTab === tab.id
-                                                    ? 'bg-white/10 text-sky-400 border border-white/15'
-                                                    : 'text-zinc-400 hover:text-zinc-200'
+                                                    ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30'
+                                                    : 'text-zinc-400 hover:text-white'
                                             }`}
                                         >
-                                            <Icon name={tab.icon} className="w-4 h-4 mb-1" />
+                                            <Icon name={tab.icon} className="w-3.5 h-3.5" />
                                             <span>{tab.label}</span>
                                         </button>
                                     ))}
@@ -594,198 +666,152 @@
                                 <div className="flex-1 overflow-y-auto p-5 space-y-5">
                                     {activeEditorTab === 'drive' && (
                                         <div className="space-y-4">
-                                            <div>
-                                                <h3 className="text-sm font-bold text-white">Sumber Foto Google Drive</h3>
-                                                <p className="text-xs text-zinc-400 mt-1">
-                                                    Hubungkan folder Google Drive sesi pemotretan Anda.
-                                                </p>
+                                            <div className="space-y-2.5 bg-white/[0.03] p-3.5 rounded-2xl border border-white/10">
+                                                <label className="text-xs font-semibold text-zinc-200 block">Link Folder Google Drive</label>
+                                                <input
+                                                    type="text"
+                                                    value={projectConfig.driveFolderUrl}
+                                                    onChange={(e) => setProjectConfig({ ...projectConfig, driveFolderUrl: e.target.value })}
+                                                    placeholder="https://drive.google.com/drive/folders/..."
+                                                    className="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-sky-400"
+                                                />
+                                                <label className="text-[11px] font-medium text-zinc-400 flex items-center gap-1 pt-1">
+                                                    <Icon name="key" className="w-3 h-3 text-sky-400" />
+                                                    Google Drive API Key (Auto-Sync)
+                                                </label>
+                                                <input
+                                                    type="password"
+                                                    value={driveApiKey}
+                                                    onChange={(e) => setDriveApiKey(e.target.value)}
+                                                    placeholder="AIzaSy..."
+                                                    className="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-sky-400"
+                                                />
+                                                <button
+                                                    onClick={() => syncDriveFolder(false)}
+                                                    disabled={isScanningFolder}
+                                                    className="w-full py-2.5 bg-sky-500 hover:bg-sky-400 text-zinc-950 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition"
+                                                >
+                                                    <Icon name="refresh" className={`w-3.5 h-3.5 ${isScanningFolder ? 'animate-spin' : ''}`} />
+                                                    <span>{isScanningFolder ? 'Memuat Foto...' : 'Sinkronkan Folder'}</span>
+                                                </button>
+                                                {driveSyncStatus && (
+                                                    <p className="text-[11px] text-emerald-400 pt-1">{driveSyncStatus}</p>
+                                                )}
                                             </div>
 
-                                            <div className="grid grid-cols-3 bg-black/40 p-1 rounded-2xl border border-white/10 text-[11px] font-semibold">
-                                                <button onClick={() => setDriveImportMode('folder')} className={`py-1.5 rounded-xl transition ${driveImportMode === 'folder' ? 'bg-sky-500 text-zinc-950' : 'text-zinc-400'}`}>
-                                                    Folder Live
+                                            <form onSubmit={handleAddSinglePhoto} className="space-y-2.5 bg-white/[0.03] p-3.5 rounded-2xl border border-white/10">
+                                                <label className="text-xs font-semibold text-zinc-200 block">Tambah Link Foto Manual</label>
+                                                <input
+                                                    type="text"
+                                                    value={driveInputUrl}
+                                                    onChange={(e) => setDriveInputUrl(e.target.value)}
+                                                    placeholder="https://drive.google.com/file/d/..."
+                                                    className="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-sky-400"
+                                                />
+                                                <input
+                                                    type="text"
+                                                    value={driveInputFilename}
+                                                    onChange={(e) => setDriveInputFilename(e.target.value)}
+                                                    placeholder="Nama Foto (Opsional)"
+                                                    className="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-sky-400"
+                                                />
+                                                <button type="submit" className="w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+                                                    <Icon name="plus" className="w-3.5 h-3.5" />
+                                                    <span>Tambah Foto</span>
                                                 </button>
-                                                <button onClick={() => setDriveImportMode('single')} className={`py-1.5 rounded-xl transition ${driveImportMode === 'single' ? 'bg-sky-500 text-zinc-950' : 'text-zinc-400'}`}>
-                                                    + Link Foto
-                                                </button>
-                                                <button onClick={() => setDriveImportMode('bulk')} className={`py-1.5 rounded-xl transition ${driveImportMode === 'bulk' ? 'bg-sky-500 text-zinc-950' : 'text-zinc-400'}`}>
-                                                    Bulk Link
-                                                </button>
-                                            </div>
-
-                                            {driveImportMode === 'folder' && (
-                                                <div className="space-y-3 bg-white/[0.04] p-3.5 rounded-2xl border border-white/10">
-                                                    <div>
-                                                        <label className="text-xs font-semibold text-zinc-200 block mb-1">URL / ID Folder Google Drive</label>
-                                                        <input
-                                                            type="text"
-                                                            value={projectConfig.driveFolderUrl}
-                                                            onChange={(e) => setProjectConfig({ ...projectConfig, driveFolderUrl: e.target.value })}
-                                                            placeholder="https://drive.google.com/drive/folders/..."
-                                                            className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-sky-400"
-                                                        />
-                                                    </div>
-
-                                                    <div>
-                                                        <label className="text-[11px] font-medium text-zinc-400 flex items-center gap-1 mb-1">
-                                                            <Icon name="key" className="w-3 h-3 text-sky-400" />
-                                                            <span>Google Drive API Key (v3)</span>
-                                                        </label>
-                                                        <input
-                                                            type="password"
-                                                            value={driveApiKey}
-                                                            onChange={(e) => setDriveApiKey(e.target.value)}
-                                                            placeholder="AIzaSy..."
-                                                            className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-sky-400"
-                                                        />
-                                                    </div>
-
-                                                    <label className="flex items-center justify-between text-xs text-zinc-300 pt-1 cursor-pointer">
-                                                        <span>Auto-Refresh tiap 8 detik</span>
-                                                        <input type="checkbox" checked={autoPollLive} onChange={(e) => setAutoPollLive(e.target.checked)} className="accent-sky-400 w-4 h-4" />
-                                                    </label>
-
-                                                    <button
-                                                        onClick={() => fetchDriveFolderLive(false)}
-                                                        disabled={isScanningFolder}
-                                                        className="w-full py-2.5 bg-sky-500 hover:bg-sky-400 text-zinc-950 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition"
-                                                    >
-                                                        <Icon name="refresh" className={`w-3.5 h-3.5 ${isScanningFolder ? 'animate-spin' : ''}`} />
-                                                        <span>{isScanningFolder ? 'Memuat Folder...' : 'Muat Foto dari Drive'}</span>
-                                                    </button>
-
-                                                    {driveSyncStatus && (
-                                                        <div className="p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-800/70 text-[11px] text-emerald-300">
-                                                            {driveSyncStatus}
-                                                        </div>
-                                                    )}
-                                                    {driveErrorMsg && (
-                                                        <div className="p-2.5 rounded-xl bg-red-950/60 border border-red-800/70 text-[11px] text-red-300">
-                                                            {driveErrorMsg}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            )}
-
-                                            {driveImportMode === 'single' && (
-                                                <form onSubmit={handleAddSingleDriveFile} className="space-y-3 bg-white/[0.04] p-3.5 rounded-2xl border border-white/10">
-                                                    <input
-                                                        type="text"
-                                                        value={driveInputUrl}
-                                                        onChange={(e) => setDriveInputUrl(e.target.value)}
-                                                        placeholder="Link file foto Google Drive..."
-                                                        className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-sky-400"
-                                                    />
-                                                    <input
-                                                        type="text"
-                                                        value={driveInputFilename}
-                                                        onChange={(e) => setDriveInputFilename(e.target.value)}
-                                                        placeholder="Nama Foto (opsional)"
-                                                        className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-sky-400"
-                                                    />
-                                                    <button type="submit" className="w-full py-2 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-bold text-xs">
-                                                        + Tambahkan Foto
-                                                    </button>
-                                                </form>
-                                            )}
-
-                                            {driveImportMode === 'bulk' && (
-                                                <form onSubmit={handleBulkImport} className="space-y-3 bg-white/[0.04] p-3.5 rounded-2xl border border-white/10">
-                                                    <textarea
-                                                        rows={4}
-                                                        value={bulkLinksInput}
-                                                        onChange={(e) => setBulkLinksInput(e.target.value)}
-                                                        placeholder="Tempel link foto Google Drive (1 link per baris)..."
-                                                        className="w-full bg-black/50 border border-white/15 rounded-xl p-2.5 text-[11px] font-mono text-zinc-200 focus:outline-none focus:border-sky-400"
-                                                    />
-                                                    <button type="submit" className="w-full py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-bold text-xs">
-                                                        Import Semua Foto
-                                                    </button>
-                                                </form>
-                                            )}
+                                            </form>
                                         </div>
                                     )}
 
                                     {activeEditorTab === 'layout' && (
                                         <div className="space-y-4">
                                             <div className="space-y-2">
-                                                <label className="text-xs font-semibold text-zinc-300">Layout Galeri</label>
+                                                <label className="text-xs font-semibold text-zinc-300">Tampilan Galeri</label>
                                                 <div className="grid grid-cols-2 gap-2">
                                                     {[
-                                                        { id: 'masonry', name: 'Masonry', desc: 'Proporsi Asli' },
-                                                        { id: 'grid', name: 'Clean Grid', desc: 'Kotak Seragam' },
-                                                        { id: 'editorial', name: 'Editorial', desc: 'Gaya Majalah' },
-                                                        { id: 'slideshow', name: 'Slideshow', desc: 'Layar Presentasi' }
+                                                        { id: 'masonry', name: 'Masonry', icon: 'columns' },
+                                                        { id: 'grid', name: 'Clean Grid', icon: 'grid' },
+                                                        { id: 'editorial', name: 'Editorial', icon: 'book' },
+                                                        { id: 'slideshow', name: 'Slideshow', icon: 'presentation' }
                                                     ].map((item) => (
                                                         <button
                                                             key={item.id}
                                                             onClick={() => setLayoutConfig({ ...layoutConfig, style: item.id })}
-                                                            className={`p-3 rounded-2xl border text-left transition ${
-                                                                layoutConfig.style === item.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-white/[0.04] border-white/10 text-zinc-400'
+                                                            className={`p-3 rounded-xl border text-left transition flex items-center gap-2 ${
+                                                                layoutConfig.style === item.id
+                                                                    ? 'bg-sky-500/20 border-sky-400 text-white font-semibold'
+                                                                    : 'bg-white/[0.03] border-white/10 text-zinc-400'
                                                             }`}
                                                         >
-                                                            <div className="text-xs font-bold">{item.name}</div>
-                                                            <div className="text-[10px] opacity-75">{item.desc}</div>
+                                                            <Icon name={item.icon} className="w-4 h-4 text-sky-400" />
+                                                            <span className="text-xs">{item.name}</span>
                                                         </button>
                                                     ))}
                                                 </div>
                                             </div>
 
                                             <div className="space-y-2">
-                                                <label className="text-xs font-semibold text-zinc-300">Tema Warna Galeri</label>
+                                                <label className="text-xs font-semibold text-zinc-300">Tema Warna</label>
                                                 <div className="grid grid-cols-3 gap-2">
                                                     {[
-                                                        { id: 'obsidian', label: 'Obsidian Dark' },
-                                                        { id: 'pearl', label: 'Pearl White' },
-                                                        { id: 'sand', label: 'Warm Sand' }
+                                                        { id: 'obsidian', label: 'Obsidian', icon: 'moon' },
+                                                        { id: 'pearl', label: 'Pearl', icon: 'sun' },
+                                                        { id: 'sand', label: 'Sand', icon: 'coffee' }
                                                     ].map((thm) => (
                                                         <button
                                                             key={thm.id}
                                                             onClick={() => setLayoutConfig({ ...layoutConfig, theme: thm.id })}
-                                                            className={`py-2 px-2 rounded-xl border text-[11px] font-bold ${
-                                                                layoutConfig.theme === thm.id ? 'bg-sky-500/20 border-sky-400 text-sky-300' : 'bg-white/[0.04] border-white/10 text-zinc-400'
+                                                            className={`p-2.5 rounded-xl border flex flex-col items-center gap-1 transition ${
+                                                                layoutConfig.theme === thm.id
+                                                                    ? 'bg-sky-500/20 border-sky-400 text-sky-300 font-semibold'
+                                                                    : 'bg-white/[0.03] border-white/10 text-zinc-400'
                                                             }`}
                                                         >
-                                                            {thm.label}
+                                                            <Icon name={thm.icon} className="w-4 h-4" />
+                                                            <span className="text-[11px]">{thm.label}</span>
                                                         </button>
                                                     ))}
                                                 </div>
                                             </div>
 
-                                            <div className="space-y-2">
-                                                <label className="text-xs font-semibold text-zinc-300">Jumlah Kolom Desktop</label>
-                                                <div className="grid grid-cols-3 gap-2">
-                                                    {[2, 3, 4].map((col) => (
-                                                        <button
-                                                            key={col}
-                                                            onClick={() => setLayoutConfig({ ...layoutConfig, columns: col })}
-                                                            className={`py-2 rounded-xl border text-xs font-bold ${
-                                                                layoutConfig.columns === col ? 'bg-white text-zinc-950 border-white' : 'bg-white/[0.04] border-white/10 text-zinc-400'
-                                                            }`}
-                                                        >
-                                                            {col} Kolom
-                                                        </button>
-                                                    ))}
+                                            {(layoutConfig.style === 'masonry' || layoutConfig.style === 'grid') && (
+                                                <div className="space-y-2">
+                                                    <label className="text-xs font-semibold text-zinc-300">Kolom</label>
+                                                    <div className="grid grid-cols-3 gap-2">
+                                                        {[2, 3, 4].map((col) => (
+                                                            <button
+                                                                key={col}
+                                                                onClick={() => setLayoutConfig({ ...layoutConfig, columns: col })}
+                                                                className={`py-1.5 rounded-xl text-xs font-semibold border ${
+                                                                    layoutConfig.columns === col
+                                                                        ? 'bg-sky-500 text-zinc-950 border-sky-400'
+                                                                        : 'bg-white/[0.03] text-zinc-400 border-white/10'
+                                                                }`}
+                                                            >
+                                                                {col} Kolom
+                                                            </button>
+                                                        ))}
+                                                    </div>
                                                 </div>
-                                            </div>
+                                            )}
 
                                             <div className="space-y-2 pt-2 border-t border-white/10">
-                                                <label className="flex items-center justify-between p-3 rounded-2xl bg-white/[0.04] border border-white/10 cursor-pointer">
-                                                    <span className="text-xs font-semibold text-zinc-200">Izinkan Unduh Foto HD</span>
+                                                <label className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.03] border border-white/10 cursor-pointer">
+                                                    <span className="text-xs font-medium text-zinc-200">Izinkan Unduh Foto HD</span>
                                                     <input
                                                         type="checkbox"
                                                         checked={layoutConfig.allowDownload}
                                                         onChange={(e) => setLayoutConfig({ ...layoutConfig, allowDownload: e.target.checked })}
-                                                        className="h-4 w-4 accent-sky-400"
+                                                        className="h-4 w-4 accent-sky-400 rounded"
                                                     />
                                                 </label>
-                                                <label className="flex items-center justify-between p-3 rounded-2xl bg-white/[0.04] border border-white/10 cursor-pointer">
-                                                    <span className="text-xs font-semibold text-zinc-200">Tampilkan Nama File</span>
+                                                <label className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.03] border border-white/10 cursor-pointer">
+                                                    <span className="text-xs font-medium text-zinc-200">Tampilkan Nama File</span>
                                                     <input
                                                         type="checkbox"
                                                         checked={layoutConfig.showFilenames}
                                                         onChange={(e) => setLayoutConfig({ ...layoutConfig, showFilenames: e.target.checked })}
-                                                        className="h-4 w-4 accent-sky-400"
+                                                        className="h-4 w-4 accent-sky-400 rounded"
                                                     />
                                                 </label>
                                             </div>
@@ -800,28 +826,26 @@
                                                     type="text"
                                                     value={projectConfig.title}
                                                     onChange={(e) => setProjectConfig({ ...projectConfig, title: e.target.value })}
-                                                    className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                                                    className="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400"
                                                 />
                                             </div>
-                                            <div className="grid grid-cols-2 gap-2">
-                                                <div>
-                                                    <label className="text-xs text-zinc-400 block mb-1">Nama Studio</label>
-                                                    <input
-                                                        type="text"
-                                                        value={projectConfig.studioName}
-                                                        onChange={(e) => setProjectConfig({ ...projectConfig, studioName: e.target.value })}
-                                                        className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
-                                                    />
-                                                </div>
-                                                <div>
-                                                    <label className="text-xs text-zinc-400 block mb-1">Tanggal</label>
-                                                    <input
-                                                        type="text"
-                                                        value={projectConfig.shootDate}
-                                                        onChange={(e) => setProjectConfig({ ...projectConfig, shootDate: e.target.value })}
-                                                        className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
-                                                    />
-                                                </div>
+                                            <div>
+                                                <label className="text-xs text-zinc-400 block mb-1">Nama Studio</label>
+                                                <input
+                                                    type="text"
+                                                    value={projectConfig.studioName}
+                                                    onChange={(e) => setProjectConfig({ ...projectConfig, studioName: e.target.value })}
+                                                    className="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="text-xs text-zinc-400 block mb-1">Tanggal Sesi</label>
+                                                <input
+                                                    type="text"
+                                                    value={projectConfig.shootDate}
+                                                    onChange={(e) => setProjectConfig({ ...projectConfig, shootDate: e.target.value })}
+                                                    className="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400"
+                                                />
                                             </div>
                                             <div>
                                                 <label className="text-xs text-zinc-400 block mb-1">Deskripsi Singkat</label>
@@ -829,7 +853,7 @@
                                                     rows={3}
                                                     value={projectConfig.subtitle}
                                                     onChange={(e) => setProjectConfig({ ...projectConfig, subtitle: e.target.value })}
-                                                    className="w-full bg-black/50 border border-white/15 rounded-xl p-2.5 text-xs text-white"
+                                                    className="w-full bg-zinc-950 border border-white/10 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-sky-400"
                                                 />
                                             </div>
                                         </div>
@@ -848,7 +872,7 @@
                                                 <span className={themeClasses.muted}>{projectConfig.shootDate}</span>
                                                 <span className={themeClasses.muted}>•</span>
                                                 <span className={themeClasses.muted}>{photos.length} Foto</span>
-                                                {lastSyncedTime && (
+                                                {isAdminParam && lastSyncedTime && (
                                                     <>
                                                         <span className={themeClasses.muted}>•</span>
                                                         <span className="text-emerald-400 font-mono text-[11px]">Sync {lastSyncedTime}</span>
@@ -866,27 +890,29 @@
                                         </div>
 
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <button
-                                                onClick={() => setActiveFilter('all')}
-                                                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition border ${
-                                                    activeFilter === 'all' ? `${themeClasses.accent} border-transparent` : `${themeClasses.pill} hover:opacity-80`
-                                                }`}
-                                            >
-                                                <Icon name="image" className="w-3.5 h-3.5" />
-                                                <span>Semua ({photos.length})</span>
-                                            </button>
-
-                                            <button
-                                                onClick={() => setActiveFilter('favorites')}
-                                                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition border ${
-                                                    activeFilter === 'favorites'
-                                                        ? 'bg-rose-500 text-white border-rose-500 shadow-md shadow-rose-500/25'
-                                                        : `${themeClasses.pill} hover:opacity-80`
-                                                }`}
-                                            >
-                                                <Icon name="heart" className="w-3.5 h-3.5" fill={activeFilter === 'favorites' || favoriteCount > 0 ? 'currentColor' : 'none'} />
-                                                <span>Favorit ({favoriteCount})</span>
-                                            </button>
+                                            {[
+                                                { id: 'all', label: 'Semua', count: photos.length, icon: 'image' },
+                                                { id: 'favorites', label: 'Favorit', count: favoriteIds.size, icon: 'heart' }
+                                            ].map((tab) => {
+                                                const isActive = activeFilter === tab.id;
+                                                return (
+                                                    <button
+                                                        key={tab.id}
+                                                        onClick={() => setActiveFilter(tab.id)}
+                                                        className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition border ${
+                                                            isActive
+                                                                ? `${themeClasses.accent} border-transparent shadow`
+                                                                : `${themeClasses.pill} hover:opacity-80`
+                                                        }`}
+                                                    >
+                                                        <Icon name={tab.icon} className="w-3.5 h-3.5" fill={tab.id === 'favorites' && isActive ? 'currentColor' : 'none'} />
+                                                        <span>{tab.label}</span>
+                                                        <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-black/15">
+                                                            {tab.count}
+                                                        </span>
+                                                    </button>
+                                                );
+                                            })}
 
                                             <button
                                                 onClick={() => {
@@ -907,14 +933,14 @@
                                                 <span>{layoutConfig.style === 'slideshow' ? (isSlideshowPlaying ? 'Pause' : 'Slideshow') : 'Slideshow'}</span>
                                             </button>
 
-                                            {layoutConfig.allowDownload && projectConfig.driveFolderUrl && (
+                                            {isAdminParam && layoutConfig.allowDownload && projectConfig.driveFolderUrl && (
                                                 <a
                                                     href={projectConfig.driveFolderUrl}
                                                     target="_blank"
                                                     rel="noreferrer"
                                                     className={`flex items-center gap-1.5 px-4 py-2 rounded-full border text-xs font-bold transition ${themeClasses.pill} hover:opacity-80`}
                                                 >
-                                                    <Icon name="external" className="w-3.5 h-3.5" />
+                                                    <Icon name="folder" className="w-3.5 h-3.5" />
                                                     <span>Google Drive</span>
                                                 </a>
                                             )}
@@ -925,49 +951,33 @@
 
                             <section className="max-w-7xl mx-auto px-5 sm:px-8 py-8 sm:py-10">
                                 {filteredPhotos.length === 0 ? (
-                                    <div className={`p-14 rounded-3xl border text-center space-y-3 ${themeClasses.pill}`}>
-                                        <Icon name={activeFilter === 'favorites' ? 'heart' : 'image'} className="w-10 h-10 mx-auto opacity-40" />
+                                    <div className={`p-12 rounded-3xl border text-center max-w-lg mx-auto space-y-4 ${themeClasses.pill}`}>
+                                        <Icon name="camera" className="w-10 h-10 mx-auto opacity-45" />
                                         <h3 className="text-base font-bold">
                                             {activeFilter === 'favorites'
                                                 ? 'Belum Ada Foto Favorit'
                                                 : driveErrorMsg
-                                                ? 'Perlu Konfigurasi Google Drive API Key'
-                                                : 'Menunggu Foto dari Sesi Pemotretan'}
+                                                    ? 'Sinkronisasi Memerlukan Konfigurasi'
+                                                    : 'Menunggu Foto dari Sesi Pemotretan'}
                                         </h3>
-                                        <p className={`text-xs max-w-md mx-auto leading-relaxed ${themeClasses.muted}`}>
+                                        <p className={`text-xs leading-relaxed ${themeClasses.muted}`}>
                                             {activeFilter === 'favorites'
-                                                ? 'Ketuk ikon hati (❤️) pada foto yang Anda sukai untuk menyimpannya di daftar favorit.'
+                                                ? 'Ketuk ikon ❤️ pada foto pilihan Anda untuk menyimpannya di daftar favorit.'
                                                 : driveErrorMsg
-                                                ? driveErrorMsg
-                                                : 'Foto yang diunggah dari Creawalk-Booth ke Google Drive akan otomatis muncul di sini setiap 8 detik.'}
+                                                    ? driveErrorMsg
+                                                    : 'Foto yang baru dijepret akan muncul otomatis di halaman ini setiap beberapa detik.'}
                                         </p>
-                                        {activeFilter === 'favorites' ? (
-                                            <button
-                                                onClick={() => setActiveFilter('all')}
-                                                className={`mt-2 px-4 py-2 rounded-full text-xs font-bold ${themeClasses.accent}`}
-                                            >
-                                                Lihat Semua Foto
-                                            </button>
-                                        ) : (
-                                            <div className="pt-2 flex items-center justify-center gap-2.5 flex-wrap">
+
+                                        {activeFilter !== 'favorites' && (
+                                            <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
                                                 <button
-                                                    onClick={() => fetchDriveFolderLive(false)}
-                                                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold border ${themeClasses.pill}`}
+                                                    onClick={() => syncDriveFolder(false)}
+                                                    disabled={isScanningFolder}
+                                                    className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 transition ${themeClasses.accent}`}
                                                 >
                                                     <Icon name="refresh" className={`w-3.5 h-3.5 ${isScanningFolder ? 'animate-spin' : ''}`} />
-                                                    <span>Cek Foto Sekarang</span>
+                                                    <span>{isScanningFolder ? 'Mengecek...' : 'Cek Foto Sekarang'}</span>
                                                 </button>
-                                                {projectConfig.driveFolderUrl && (
-                                                    <a
-                                                        href={projectConfig.driveFolderUrl}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold ${themeClasses.accent}`}
-                                                    >
-                                                        <Icon name="external" className="w-3.5 h-3.5" />
-                                                        <span>Buka Folder Google Drive</span>
-                                                    </a>
-                                                )}
                                             </div>
                                         )}
                                     </div>
@@ -985,12 +995,13 @@
                                                         <CleanPhotoOverlay
                                                             photo={photo}
                                                             idx={idx}
+                                                            isNew={newBadgeIds.has(photo.id)}
                                                             isFavorite={favoriteIds.has(photo.id)}
                                                             showFilenames={layoutConfig.showFilenames}
                                                             allowDownload={layoutConfig.allowDownload}
                                                             viewMode={viewMode}
                                                             toggleFavorite={toggleFavorite}
-                                                            handleDownload={handleDownloadSinglePhoto}
+                                                            handleSaveOrShare={handleSaveOrShareNative}
                                                             handleDelete={handleDeletePhoto}
                                                             openLightbox={setLightboxIndex}
                                                         />
@@ -1011,12 +1022,13 @@
                                                         <CleanPhotoOverlay
                                                             photo={photo}
                                                             idx={idx}
+                                                            isNew={newBadgeIds.has(photo.id)}
                                                             isFavorite={favoriteIds.has(photo.id)}
                                                             showFilenames={layoutConfig.showFilenames}
                                                             allowDownload={layoutConfig.allowDownload}
                                                             viewMode={viewMode}
                                                             toggleFavorite={toggleFavorite}
-                                                            handleDownload={handleDownloadSinglePhoto}
+                                                            handleSaveOrShare={handleSaveOrShareNative}
                                                             handleDelete={handleDeletePhoto}
                                                             openLightbox={setLightboxIndex}
                                                         />
@@ -1039,12 +1051,13 @@
                                                             <CleanPhotoOverlay
                                                                 photo={photo}
                                                                 idx={idx}
+                                                                isNew={newBadgeIds.has(photo.id)}
                                                                 isFavorite={favoriteIds.has(photo.id)}
                                                                 showFilenames={layoutConfig.showFilenames}
                                                                 allowDownload={layoutConfig.allowDownload}
                                                                 viewMode={viewMode}
                                                                 toggleFavorite={toggleFavorite}
-                                                                handleDownload={handleDownloadSinglePhoto}
+                                                                handleSaveOrShare={handleSaveOrShareNative}
                                                                 handleDelete={handleDeletePhoto}
                                                                 openLightbox={setLightboxIndex}
                                                             />
@@ -1087,11 +1100,12 @@
 
                                                                 {layoutConfig.allowDownload && (
                                                                     <button
-                                                                        onClick={(e) => handleDownloadSinglePhoto(currentSlide, e)}
+                                                                        onClick={(e) => handleSaveOrShareNative(currentSlide, e)}
+                                                                        disabled={isSharingNative}
                                                                         className="px-3.5 py-1.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-zinc-950 text-xs font-bold flex items-center gap-1.5 transition"
                                                                     >
                                                                         <Icon name="download" className="w-3.5 h-3.5" />
-                                                                        <span>Unduh HD</span>
+                                                                        <span>{isSharingNative ? 'Menyiapkan...' : 'Simpan / Share'}</span>
                                                                     </button>
                                                                 )}
 
@@ -1183,11 +1197,12 @@
 
                                         {layoutConfig.allowDownload && (
                                             <button
-                                                onClick={(e) => handleDownloadSinglePhoto(currentPhoto, e)}
+                                                onClick={(e) => handleSaveOrShareNative(currentPhoto, e)}
+                                                disabled={isSharingNative}
                                                 className="px-4 py-2 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-bold flex items-center gap-1.5 shadow-lg transition"
                                             >
                                                 <Icon name="download" className="w-4 h-4" />
-                                                <span>Unduh HD</span>
+                                                <span>{isSharingNative ? 'Menyiapkan...' : 'Simpan / Share'}</span>
                                             </button>
                                         )}
 
@@ -1202,12 +1217,14 @@
                                 </div>
 
                                 <div
-                                    className="flex-1 relative flex items-center justify-center p-4 sm:p-10 select-none"
+                                    className="flex-1 relative flex items-center justify-center p-4 sm:p-10 select-none touch-pan-y"
+                                    onTouchStart={handleLightboxTouchStart}
+                                    onTouchEnd={handleLightboxTouchEnd}
                                     onClick={(e) => { if (e.target === e.currentTarget) setLightboxIndex(null); }}
                                 >
                                     <button
                                         onClick={() => setLightboxIndex((lightboxIndex - 1 + filteredPhotos.length) % filteredPhotos.length)}
-                                        className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 z-20 p-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white backdrop-blur-md transition"
+                                        className="hidden sm:flex absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 z-20 p-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white backdrop-blur-md transition"
                                     >
                                         <Icon name="chevLeft" className="w-5 h-5" />
                                     </button>
@@ -1221,7 +1238,7 @@
 
                                     <button
                                         onClick={() => setLightboxIndex((lightboxIndex + 1) % filteredPhotos.length)}
-                                        className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 z-20 p-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white backdrop-blur-md transition"
+                                        className="hidden sm:flex absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 z-20 p-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white backdrop-blur-md transition"
                                     >
                                         <Icon name="chevRight" className="w-5 h-5" />
                                     </button>
@@ -1230,36 +1247,39 @@
                         );
                     })()}
 
-                    {shareModalOpen && (
-                        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) setShareModalOpen(false); }}>
-                            <div className="w-full max-w-md bg-[#0F1523] border border-white/15 rounded-3xl shadow-2xl overflow-hidden text-zinc-100">
+                    {isAdminParam && shareModalOpen && (
+                        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+                            <div className="w-full max-w-md bg-[#0F1626] border border-white/15 text-white rounded-3xl shadow-2xl overflow-hidden">
                                 <div className="p-5 border-b border-white/10 flex items-center justify-between">
-                                    <h3 className="text-base font-bold text-white">Link Galeri Klien</h3>
-                                    <button onClick={() => setShareModalOpen(false)} className="p-1.5 rounded-xl bg-white/10 text-zinc-400 hover:text-white">
+                                    <h3 className="text-base font-bold">Bagikan Link Galeri Klien</h3>
+                                    <button onClick={() => setShareModalOpen(false)} className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20">
                                         <Icon name="x" className="w-4 h-4" />
                                     </button>
                                 </div>
+
                                 <div className="p-5 space-y-4">
                                     <p className="text-xs text-zinc-400">
-                                        Tautan ini membuka galeri bersih khusus klien (hanya fitur melihat foto, favorit ❤️, dan unduh HD).
+                                        Tautan ini terbuka langsung dalam tampilan bersih khusus klien tanpa menu editor.
                                     </p>
+
                                     <div className="flex gap-2">
                                         <input
                                             type="text"
                                             readOnly
                                             value={buildClientShareUrl()}
-                                            className="flex-1 bg-black/50 border border-white/15 rounded-2xl px-3 py-2 text-xs text-zinc-300 font-mono"
+                                            className="flex-1 bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-300 font-mono"
                                         />
                                         <button
                                             onClick={() => {
-                                                copyTextFallback(buildClientShareUrl());
+                                                navigator.clipboard.writeText(buildClientShareUrl());
                                                 setCopiedShareLink(true);
-                                                showToast('Link galeri disalin!');
+                                                showToast('Link galeri klien berhasil disalin!');
                                                 setTimeout(() => setCopiedShareLink(false), 2500);
                                             }}
-                                            className="px-3.5 py-2 rounded-2xl bg-sky-500 text-zinc-950 font-bold text-xs"
+                                            className="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-bold text-xs flex items-center gap-1"
                                         >
-                                            {copiedShareLink ? 'Disalin' : 'Salin'}
+                                            <Icon name={copiedShareLink ? 'check' : 'copy'} className="w-4 h-4" />
+                                            <span>{copiedShareLink ? 'Disalin' : 'Salin'}</span>
                                         </button>
                                     </div>
                                 </div>
@@ -1273,17 +1293,24 @@
         function CleanPhotoOverlay({
             photo,
             idx,
+            isNew,
             isFavorite,
             showFilenames,
             allowDownload,
             viewMode,
             toggleFavorite,
-            handleDownload,
+            handleSaveOrShare,
             handleDelete,
             openLightbox
         }) {
             return (
                 <>
+                    {isNew && (
+                        <span className="absolute top-3.5 left-3.5 z-10 px-2.5 py-0.5 rounded-full bg-sky-500 text-zinc-950 text-[10px] font-extrabold tracking-wider uppercase shadow-lg pointer-events-none">
+                            NEW
+                        </span>
+                    )}
+
                     {isFavorite && (
                         <button
                             onClick={(e) => toggleFavorite(photo.id, e)}
@@ -1327,9 +1354,9 @@
                             <div className="flex items-center gap-1.5 shrink-0">
                                 {allowDownload && (
                                     <button
-                                        onClick={(e) => handleDownload(photo, e)}
+                                        onClick={(e) => handleSaveOrShare(photo, e)}
                                         className="p-2.5 rounded-full bg-white/20 hover:bg-white hover:text-zinc-950 text-white backdrop-blur-md transition"
-                                        title="Unduh HD"
+                                        title="Simpan / Share"
                                     >
                                         <Icon name="download" className="w-3.5 h-3.5" />
                                     </button>
